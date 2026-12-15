@@ -1,0 +1,3 @@
+# Agent context: FitTrack
+
+Android project for 8 university assignments. Language: Kotlin; UI: Jetpack Compose; persistence: Room; networking: Retrofit; architecture: MVI-like immutable reducer with StateFlow. Keep `Workout` domain model independent from Android UI, Retrofit DTO, and Room entity. Do not write Bearer tokens into files committed to Git. `FITTRACK_API_TOKEN` comes from user's local Gradle properties and is debug-only. Test migration 1->2 without destructive fallback. Do not claim Android build success before actually running Gradle and the emulator. Future work: build, test, review teacher's comments, create real staged Git revisions/tags.

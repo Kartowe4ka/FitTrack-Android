@@ -50,7 +50,9 @@ class FileStorage(private val file: File) {
         val restored = mutableListOf<Workout>()
         for (index in 0 until array.length()) {
             val entry: JSONObject = array.optJSONObject(index) ?: continue
-            WorkoutJson.parse(entry)?.let(restored::add)
+            val item = WorkoutJson.parse(entry)
+            if (item == null) Timber.w("Skipping invalid workout JSON at position %s", index)
+            else restored.add(item)
         }
         mutableItems.clear()
         mutableItems.addAll(restored.distinctBy { it.uid })

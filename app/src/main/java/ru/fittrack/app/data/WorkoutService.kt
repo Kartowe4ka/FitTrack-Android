@@ -5,6 +5,8 @@ import ru.fittrack.app.model.Workout
 
 /** Бизнес-операции не знают о Compose и Android. */
 class WorkoutService(private val repository: WorkoutRepository) {
+    val onlineEnabled: Boolean get() = repository.onlineEnabled
+    fun observePendingCount(): Flow<Int> = repository.observePendingCount()
     fun observe(): Flow<List<Workout>> = repository.observeWorkouts()
     suspend fun initialize() = repository.initialize()
     suspend fun refresh() = repository.refreshFromBackend()

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import ru.fittrack.app.model.Workout
 import ru.fittrack.app.model.WorkoutType
 import ru.fittrack.app.presentation.WorkoutsState
+import ru.fittrack.app.presentation.RefreshStatus
 import ru.fittrack.app.ui.theme.Ink
 import ru.fittrack.app.ui.theme.PaleMint
 import java.time.format.DateTimeFormatter
@@ -79,8 +80,30 @@ fun WorkoutsListScreen(
                     }
                 }
             }
-            if (state.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if (state.visible.isEmpty() && !state.isLoading) {
+            if (!state.onlineEnabled) {
+                Text(
+                    "Локальный режим · для сервера нужен Bearer-токен",
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+            if (state.pendingCount > 0) {
+                Text(
+                    "Ожидают синхронизации: ${state.pendingCount}",
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+            if (state.refreshStatus is RefreshStatus.Failed) {
+                Text(
+                    state.refreshStatus.reason,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+            if (state.refreshStatus is RefreshStatus.Loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.visible.isEmpty() && state.refreshStatus !is RefreshStatus.Loading) {
                 Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                     Text("Здесь пока нет тренировок. Нажми «+» и добавь первую!", style = MaterialTheme.typography.bodyLarge)
                 }

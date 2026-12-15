@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import ru.fittrack.app.model.Workout
 import ru.fittrack.app.model.WorkoutType
 import java.time.LocalDateTime
+import java.time.Instant
 
 /** Общий черновик переживает переход на экран палитры и поворот устройства. */
 data class WorkoutDraft(
@@ -14,12 +15,14 @@ data class WorkoutDraft(
     val type: WorkoutType = WorkoutType.CARDIO,
     val colorArgb: Int = 0xFFFFFFFF.toInt(),
     val scheduledAt: LocalDateTime? = null,
-    val isDone: Boolean = false
+    val isDone: Boolean = false,
+    val createdAt: Instant = Instant.now()
 ) {
     fun toWorkout(): Workout = Workout(
         title = title.trim(), type = type,
         uid = uid ?: java.util.UUID.randomUUID().toString(),
-        colorArgb = colorArgb, scheduledAt = scheduledAt, isDone = isDone
+        colorArgb = colorArgb, scheduledAt = scheduledAt, isDone = isDone,
+        createdAt = createdAt, changedAt = Instant.now()
     )
 }
 
@@ -32,7 +35,7 @@ class WorkoutEditorViewModel : ViewModel() {
         if (activeKey == key) return
         activeKey = key
         mutableDraft.value = workout?.let {
-            WorkoutDraft(it.uid, it.title, it.type, it.colorArgb, it.scheduledAt, it.isDone)
+            WorkoutDraft(it.uid, it.title, it.type, it.colorArgb, it.scheduledAt, it.isDone, it.createdAt)
         } ?: WorkoutDraft()
     }
 
