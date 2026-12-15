@@ -1,41 +1,61 @@
 package ru.fittrack.app
 
 import android.os.Bundle
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import timber.log.Timber
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.runtime.*
+import androidx.compose.material3.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import ru.fittrack.app.presentation.WorkoutDraft
 import ru.fittrack.app.data.FileStorage
-import ru.fittrack.app.model.Workout
-import ru.fittrack.app.model.WorkoutType
+import ru.fittrack.app.ui.screens.EditWorkoutScreen
+import ru.fittrack.app.ui.components.WorkoutColorPicker
 import ru.fittrack.app.ui.theme.FitTrackTheme
 import java.io.File
+import timber.log.Timber
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        Timber.i("FitTrack main screen opened")
+        Timber.i("Compose editor opened")
         setContent {
             FitTrackTheme {
-                var result by remember { mutableStateOf("Проверка модели и JSON-хранилища") }
-                Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("FitTrack · Android SDK", style = MaterialTheme.typography.headlineMedium)
-                    Button(onClick = {
+                var draft by remember { mutableStateOf(WorkoutDraft()) }
+                var palette by remember { mutableStateOf(false) }
+                var message by remember { mutableStateOf<String?>(null) }
+                EditWorkoutScreen(
+                    draft = draft,
+                    onTitle = { draft = draft.copy(title = it) },
+                    onType = { draft = draft.copy(type = it) },
+                    onDate = { draft = draft.copy(scheduledAt = it) },
+                    onDone = { draft = draft.copy(isDone = it) },
+                    onColor = { draft = draft.copy(colorArgb = it) },
+                    onCustomColor = { palette = true },
+                    onBack = { message = "Редактор открыт" },
+                    onSave = {
                         val storage = FileStorage(File(filesDir, "workouts.json"))
                         storage.load()
-                        storage.add(Workout("Пробежка", WorkoutType.CARDIO))
+                        storage.add(draft.toWorkout())
                         storage.save()
-                        storage.load()
-                        result = "Сохранено и прочитано: ${storage.items.size}"
-                    }) { Text("Проверить файловое хранилище") }
-                    Text(result)
-                }
+                        message = "Тренировка сохранена"
+                    }
+                )
+                if (palette) AlertDialog(
+                    onDismissRequest = { palette = false },
+                    title = { Text("Палитра") },
+                    text = { WorkoutColorPicker(Color(draft.colorArgb), { draft = draft.copy(colorArgb = it.toArgb()) }) },
+                    confirmButton = { TextButton(onClick = { palette = false }) { Text("Готово") } }
+                )
+                if (message != null) AlertDialog(
+                    onDismissRequest = { message = null },
+                    title = { Text("FitTrack") },
+                    text = { Text(message ?: "") },
+                    confirmButton = { TextButton(onClick = { message = null }) { Text("ОК") } }
+                )
             }
         }
     }
