@@ -1,69 +1,106 @@
-# FitTrack — Android-приложение «Дневник тренировок»
+# FitTrack — дневник тренировок для Android
 
-**Курс УрФУ, 8 домашних работ (Kotlin / Android SDK / Compose / Navigation / MVI / Concurrency / HTTP / Room).**
+**Учебный проект по дисциплине «Разработка Android» (УрФУ).** В одном приложении реализованы темы восьми домашних работ: от Kotlin-модели до HTTP-синхронизации и локальной базы Room.
 
-Главный сценарий: пользователь планирует тренировку, выбирает тип/дату/цвет, отмечает выполнение, редактирует или удаляет карточку. Список доступен офлайн. При наличии учебного Bearer-токена изменения отправляются в API преподавателя; локальная база хранит непринятые изменения и автоматически повторяет их при следующем запуске или нажатии «Обновить» (при успешном GET).
+[Исходный код (main)](https://github.com/Kartowe4ka/FitTrack-Android/tree/main) · [Все теги](https://github.com/Kartowe4ka/FitTrack-Android/tags) · [Материалы к защите](docs/DEFENSE_GUIDE.md) · [Проверочный список](docs/QA_CHECKLIST.md)
 
-**Статус проверки:** основной Kotlin-домен и reducer скомпилированы вне Android; JSON/XML/TOML и SQL миграции прошли статические проверки. **Полный Android Gradle build и инструментальные тесты на эмуляторе здесь не запускались**, поскольку нет Android SDK/Gradle. До отправки преподавателю обязательно выполните инструкции `docs/QA_CHECKLIST.md`.
+## Возможности приложения
 
-## На чём сделано
+- Создание тренировки с названием, типом, датой и цветом.
+- Просмотр списка, редактирование, отметка о выполнении и удаление свайпом.
+- Навигация между списком и редактором на Jetpack Compose.
+- Сохранение тренировок в Room и работа без подключения к интернету.
+- Локальная очередь изменений и предусмотренная синхронизация с учебным HTTP API (при наличии Bearer-токена).
+- Обработка ошибок загрузки и сохранение более поздних локальных правок при завершении старого запроса.
 
-- Kotlin 2.1.20, Android SDK 35, minSdk 26, JDK 17, Gradle 8.11.1, AGP 8.9.2.
-- Jetpack Compose + Material 3, Navigation Compose, DatePicker, ColorPicker.
-- Упрощённое MVI: `WorkoutsAction`, иммутабельный `WorkoutsState`, чистый reducer, `StateFlow` и `Channel` для одноразовых уведомлений.
-- Рукописный DI-контейнер `AppContainer`: конструкторное внедрение зависимостей без глобального service locator.
-- **ДЗ 7 (простой вариант):** Retrofit + OkHttp Bearer interceptor, `GET/POST/PUT/DELETE /objects`, поле `payload` со схемой `fittrack.workout.v1`, ревизии `X-Last-Known-Revision`, обработка 400/401/5xx, сохранение локальных изменений при ошибках.
-- **ДЗ 8:** Room v2 + DAO `suspend/Flow`, автоматическое наблюдение за локальным списком, миграция `MIGRATION_1_2` (категория `type TEXT` -> `typeCode INTEGER`), инструментарный тест миграции и однократный перенос старого `workouts.json`.
+## Домашние работы
 
-## Как открыть на Windows 10
+Для сдачи подготовлены **ретроспективно восстановленные учебные снимки** проекта. Это отдельные состояния кода по темам курса, **не первоначальная хронология разработки**. Рабочая итоговая версия находится в ветке `main`.
 
-1. Распакуйте в `C:\Android\FitTrack` (путь без кириллицы).
-2. В архиве отсутствует исполняемый `gradle-wrapper.jar`. Запустите `setup-windows.bat` — он копирует **официальный** JAR из твоего уже работавшего `C:\Android\StudentApp\gradle\wrapper\gradle-wrapper.jar`. Если исходный проект в другой папке, скопируйте этот файл вручную в `gradle\wrapper\`.
-3. Android Studio -> `File -> Open` -> выберите папку `C:\Android\FitTrack`; подтвердите доверие и дождитесь `Gradle Sync`.
-4. Выберите `Pixel 4 API 35` -> ▶ `Run app`. Без токена приложение полностью работает **локально**; сетевой API не вызывается.
-5. Для включения сети получите личный **Bearer-токен** у преподавателя, затем положите строку `FITTRACK_API_TOKEN=ВАШ_ТОКЕН` в файл **`C:\Users\<username>\.gradle\gradle.properties`** (это пользовательские настройки Gradle, не файл проекта). Не присылайте токен в чат, не добавляйте его в Git. Пересоберите debug-приложение, чтобы подключить сеть. Только debug-сборка содержит учебный токен; release-сборка его не содержит.
-6. Для проверки: `gradlew.bat testDebugUnitTest`, затем `gradlew.bat connectedDebugAndroidTest` на работающем Pixel 4. Команда для обычной сборки: `gradlew.bat assembleDebug`.
+| № | Модуль | Исходники по тегу | Пояснение |
+|---|---|---|---|
+| 1 | Kotlin: типы, модель, JSON и файловое хранение | [hw-01-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-01-v1) | [HW01](homeworks/HW01.md) |
+| 2 | Android SDK, Gradle, Splash Screen и логирование | [hw-02-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-02-v1) | [HW02](homeworks/HW02.md) |
+| 3 | UI на Jetpack Compose, редактор и выбор цвета | [hw-03-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-03-v1) | [HW03](homeworks/HW03.md) |
+| 4 | State, Navigation, список и удаление свайпом | [hw-04-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-04-v1) | [HW04](homeworks/HW04.md) |
+| 5 | MVI, reducer, внедрение зависимостей и тесты | [hw-05-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-05-v1) | [HW05](homeworks/HW05.md) |
+| 6 | Coroutines, Flow, файловый кэш и mock API | [hw-06-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-06-v1) | [HW06](homeworks/HW06.md) |
+| 7 | Retrofit, OkHttp и HTTP API | [hw-07-v2](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-07-v2) | [HW07](homeworks/HW07.md) |
+| 8 | Room, DAO, Flow и миграция схемы | [hw-08-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-08-v1) | [HW08](homeworks/HW08.md) |
 
-**Важно:** Без Bearer-токена нельзя реально проверить ДЗ 7. Включение токена в debug APK — учебный компромисс, не подход для публичного релиза. В рабочем приложении токены получают через OAuth и хранят защищённо. Не публикуйте APK со встроенным учебным токеном.
+Тег `hw-07-v2` — исправленная учебная версия седьмой работы; исходный `hw-07-v1` содержал ошибку компиляции и для сдачи не используется. Ветка `homework-history` содержит реконструированную последовательность основных этапов.
 
-## Структура проекта
+## Технологии и архитектура
 
-```text
+- **Kotlin**, Android SDK 35 (`minSdk 26`), Java 17, Gradle 8.11.1, Kotlin DSL.
+- **Jetpack Compose + Material 3**, Navigation Compose, DatePicker и ColorPicker.
+- **MVI / UDF:** иммутабельный `WorkoutsState`, действия `WorkoutsAction`, чистый reducer, `StateFlow` для состояния.
+- **Coroutines / Flow:** асинхронная работа с локальными данными и сетью.
+- **Retrofit + OkHttp:** HTTP-запросы, Bearer-interceptor, отдельные сетевые DTO и обработка ошибок.
+- **Room:** отдельные `Entity` и `DAO`, запросы `suspend` / `Flow`, ручная миграция `MIGRATION_1_2`.
+- **Ручной DI-контейнер:** `AppContainer` связывает зависимости; доменная модель отделена от сетевого и локального представлений.
+
+Основные пакеты:
+
+~~~text
 app/src/main/java/ru/fittrack/app/
-├── model/                     Workout, WorkoutType, WorkoutJson
-├── data/
-│   ├── FileStorage.kt          исходный JSON-сервис для ДЗ 1
-│   ├── WorkoutCache.kt         файловый кэш для ДЗ 6
-│   ├── FakeWorkoutApi.kt       задержки/ошибки для ДЗ 6
-│   ├── WorkoutRepository.kt    политика офлайн/онлайн, ревизии, очередь
-│   ├── WorkoutService.kt
-│   ├── local/                  Room DAO/Entity/Database, миграция 1->2, импорт старого JSON
-│   └── remote/                 Retrofit API и сетевые DTO/маппинг
-├── di/                         AppContainer
-├── presentation/               Actions/State/reducer/ViewModels
-└── ui/                         Compose-экраны, палитра и тема
-homeworks/                      HW01.md ... HW08.md
-app/src/test/                   unit-тесты
-app/src/androidTest/            проверка миграции на настоящей БД
-app/schemas/                    экспортируемые Room-схемы после первого Gradle build
-docs/                           проверка, защита, аудит лекций, план Git
-```
+  model/          # Workout, типы, JSON
+  data/           # репозиторий, файловое хранилище, заглушка API
+    local/        # Room, DAO, миграция, импорт старого JSON
+    remote/       # Retrofit и сетевые DTO
+  di/             # AppContainer
+  presentation/   # MVI-состояния, действия, reducer
+  ui/             # экраны Jetpack Compose
+homeworks/        # описания ДЗ №1–8
+docs/             # инструкции, проверки и защита
+~~~
 
-## Важное про сервер и конфликт изменений
+## Запуск в Android Studio (Windows)
 
-- Без сети изменения сразу попадают в Room с `dirty=true`; удаление оформлено временной tombstone-записью. Они не теряются при ошибке HTTP или перезапуске.
-- Запросы к серверу сериализованы `Mutex` в порядке выполнения; ревизия обновляется после успешной операции.
-- Если ответ старой операции приходит после нового изменения того же `uid`, `localVersion` не позволяет старому ответу стереть свежую запись.
-- При конфликте ревизии (`400 unsynchronizedData`) выполняется новое чтение сервера и однократная попытка отправить локальные изменения заново.
-- Это **не** расширенный вариант домашки №7 с PATCH/OAuth/автоматическими ретраями по расписанию. Публичный промышленный офлайн-движок здесь не заявляется. Для учебного проекта выбрана простая схема ДЗ 7 с локальным буфером для ошибок.
+1. Открыть корень репозитория в **Android Studio** (File → Open).
+2. Использовать **JDK 17** и установленный **Android SDK Platform 35**.
+3. Если в каталоге `gradle/wrapper` отсутствует `gradle-wrapper.jar`, запустить `setup-windows.bat` или скопировать официальный JAR Gradle Wrapper из существующего Android-проекта.
+4. Выполнить Gradle Sync.
+5. Выбрать эмулятор **Pixel 4 / Android 15 (API 35)** и запустить конфигурацию `app`.
 
-## Домашки и Git
+Если Windows-профиль содержит кириллицу и Gradle Test Executor не запускается, можно задать для Gradle отдельную папку без кириллицы:
 
-`homeworks/HW01.md`–`homeworks/HW08.md` объясняют соответствие исходников каждому модулю. Здесь **один конечный снимок**, а не 8 якобы исторических Git-коммитов. Преподаватель принимает **коммит + тег домашки**; если требуются отдельные версии кода, для них надо создать реальные последовательные состояния, проверить сборку каждого и поставить теги (см. `docs/GIT_PLAN.md`).
+~~~powershell
+$env:GRADLE_USER_HOME = "C:\Android\GradleHome"
+.\gradlew.bat --no-daemon --max-workers=1 testDebugUnitTest
+.\gradlew.bat --no-daemon --max-workers=1 connectedDebugAndroidTest assembleDebug
+~~~
 
-## Источники
+Для инструментальных тестов эмулятор должен быть запущен. Для тестовой конфигурации с устаревшими версиями Android Studio/SDK Tools может появляться предупреждение о версии SDK XML — само по себе оно не означает провал сборки.
 
-- [Модуль 7](https://hive.mrdekk.ru/android/07-url-loading/)
-- [Модуль 8](https://hive.mrdekk.ru/android/08-persistence/)
-- [Документация учебного сервера](https://hive.mrdekk.ru/todo-api-reference.html)
-- Пояснения преподавателя из 12 загруженных конспектов отражены в `docs/LECTURE_REVIEW.md`.
+## Проверки и фактический статус
+
+| Проверка | Результат |
+|---|---|
+| Сборка восьми учебных версий (APK + доступные unit-тесты) | Пройдена локально; для ДЗ №7 использован исправленный тег `hw-07-v2` |
+| Сборка финального APK | `BUILD SUCCESSFUL` |
+| Unit-тесты финального приложения | `BUILD SUCCESSFUL` |
+| Инструментальный запуск на Pixel 4 | **1 тест, 0 ошибок, 0 пропущено** |
+| Создание, редактирование, удаление тренировок | Проверено вручную |
+| Сохранение после перезапуска и работа без Wi-Fi | Проверено вручную |
+| Реальные запросы к учебному серверу | **Не проверены: нужен Bearer-токен преподавателя** |
+
+Отчёты Gradle генерируются локально в `app/build/reports/`. Подробный план проверки — [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md). Успешная сборка не заменяет проверку реального HTTP-обмена.
+
+## Подключение учебного API
+
+Для ДЗ №7 используется учебный сервер, описанный в [материале модуля](https://hive.mrdekk.ru/android/07-url-loading/). Bearer-токен выдаёт преподаватель.
+
+Добавьте параметр `FITTRACK_API_TOKEN=...` в **пользовательский** файл `gradle.properties` внутри фактически используемой папки `GRADLE_USER_HOME` (например, `C:\Android\GradleHome\gradle.properties`). После этого пересоберите debug-приложение. **Не добавляйте токен в репозиторий и не публикуйте APK со встроенным токеном.** Без токена приложение остаётся локальным.
+
+Проверка ДЗ №7 с реальным сервером (GET/POST/PUT/DELETE, обработка ошибок и повторная синхронизация после офлайна) ещё требуется.
+
+## Дополнительные материалы
+
+- [Схема базы версии 1](docs/HW08_SCHEMA_V1.sql)
+- [Разбор архитектурных замечаний с семинаров](docs/LECTURE_REVIEW.md)
+- [Подготовка к защите](docs/DEFENSE_GUIDE.md)
+- [Все домашние задания](homeworks/README.md)
+- [Материал курса №8 — Persistence](https://hive.mrdekk.ru/android/08-persistence/)
+
+> Проект учебный. Синхронизация с сервером и хранение токена в debug-сборке рассчитаны на демонстрацию в рамках курса, а не на публикацию приложения в магазине.
