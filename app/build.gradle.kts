@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val localToken = providers.gradleProperty("FITTRACK_API_TOKEN").orElse("").get()
+val quotedToken = "\"" + localToken.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 android {
     namespace = "ru.fittrack.app"
     compileSdk = 35
@@ -18,7 +21,11 @@ android {
     }
 
     buildTypes {
-        release { isMinifyEnabled = false }
+        debug { buildConfigField("String", "FITTRACK_API_TOKEN", quotedToken) }
+        release {
+            isMinifyEnabled = false
+            buildConfigField("String", "FITTRACK_API_TOKEN", "\"\"")
+        }
     }
 
     compileOptions {
@@ -45,6 +52,9 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.coroutines.android)
     implementation(libs.timber)
+    implementation(libs.retrofit.core)
+    implementation(libs.retrofit.gson)
+    implementation(libs.okhttp)
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     debugImplementation(libs.androidx.compose.ui.tooling)
