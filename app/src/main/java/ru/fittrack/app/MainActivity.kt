@@ -1,6 +1,8 @@
 package ru.fittrack.app
 
 import android.os.Bundle
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import timber.log.Timber
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -16,12 +18,14 @@ import java.io.File
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
+        Timber.i("FitTrack main screen opened")
         setContent {
             FitTrackTheme {
                 var result by remember { mutableStateOf("Проверка модели и JSON-хранилища") }
                 Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("FitTrack · Kotlin", style = MaterialTheme.typography.headlineMedium)
+                    Text("FitTrack · Android SDK", style = MaterialTheme.typography.headlineMedium)
                     Button(onClick = {
                         val storage = FileStorage(File(filesDir, "workouts.json"))
                         storage.load()
