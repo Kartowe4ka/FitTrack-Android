@@ -4,6 +4,7 @@ import org.json.JSONObject
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.UUID
 
 /** Отдельный слой сериализации: модель Workout ничего не знает о JSON. */
 val Workout.json: JSONObject
@@ -18,17 +19,31 @@ val Workout.json: JSONObject
         }
     }
 
-/** Ошибочные JSON-записи пропускаются, остальные тренировки продолжают загружаться. */
+/**
+ * Десериализация НЕ создаёт новые идентификаторы.
+ * Если в записи отсутствует корректный UUID, запись повреждена и пропускается.
+ */
 object WorkoutJson {
     fun parse(json: JSONObject): Workout? = runCatching {
-        val title = json.optString("title", "").takeIf { it.isNotBlank() } ?: return null
-        val uid = json.optString("uid", "").ifBlank { java.util.UUID.randomUUID().toString() }
+        val uid = (json.opt("uid") as? String)
+            ?.takeIf { it.isNotBlank() }
+            ?: return null
+
+        // UUID.fromString умеет принимать некоторые сокращённые формы в отдельных JDK.
+        // Сравнение с канонической записью дополнительно исключает такие значения.
+        val parsedUid = UUID.fromString(uid)
+        if (!parsedUid.toString().equals(uid, ignoreCase = true)) return null
+
+        val title = (json.opt("title") as? String)
+            ?.takeIf { it.isNotBlank() }
+            ?: return null
         val type = json.optString("type", WorkoutType.CARDIO.name).let(WorkoutType::valueOf)
         val date = if (json.has("scheduledAtMillis") && !json.isNull("scheduledAtMillis")) {
             LocalDateTime.ofInstant(
                 Instant.ofEpochMilli(json.getLong("scheduledAtMillis")), ZoneId.systemDefault()
             )
         } else null
+
         Workout(
             title = title,
             type = type,
