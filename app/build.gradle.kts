@@ -57,5 +57,6 @@ dependencies {
     implementation(libs.okhttp)
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
+    testImplementation("org.json:json:20260814")
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
