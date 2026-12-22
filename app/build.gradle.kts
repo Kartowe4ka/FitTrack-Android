@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.timber)
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20260814")
     testImplementation(libs.coroutines.test)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
