@@ -19,16 +19,16 @@
 
 | № | Модуль | Исходники по тегу | Пояснение |
 |---|---|---|---|
-| 1 | Kotlin: типы, модель, JSON и файловое хранение | [hw-01-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-01-v1) | [HW01](homeworks/HW01.md) |
-| 2 | Android SDK, Gradle, Splash Screen и логирование | [hw-02-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-02-v1) | [HW02](homeworks/HW02.md) |
-| 3 | UI на Jetpack Compose, редактор и выбор цвета | [hw-03-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-03-v1) | [HW03](homeworks/HW03.md) |
-| 4 | State, Navigation, список и удаление свайпом | [hw-04-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-04-v1) | [HW04](homeworks/HW04.md) |
-| 5 | MVI, reducer, внедрение зависимостей и тесты | [hw-05-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-05-v1) | [HW05](homeworks/HW05.md) |
-| 6 | Coroutines, Flow, файловый кэш и mock API | [hw-06-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-06-v1) | [HW06](homeworks/HW06.md) |
-| 7 | Retrofit, OkHttp и HTTP API | [hw-07-v2](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-07-v2) | [HW07](homeworks/HW07.md) |
+| 1 | Kotlin: типы, модель, JSON и файловое хранение | [hw-01-v2](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-01-v2) | [HW01](homeworks/HW01.md) |
+| 2 | Android SDK, Gradle, Splash Screen и логирование | [hw-02-v2](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-02-v2) | [HW02](homeworks/HW02.md) |
+| 3 | UI на Jetpack Compose, редактор и выбор цвета | [hw-03-v2](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-03-v2) | [HW03](homeworks/HW03.md) |
+| 4 | State, Navigation, список и удаление свайпом | [hw-04-v2](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-04-v2) | [HW04](homeworks/HW04.md) |
+| 5 | MVI, reducer, внедрение зависимостей и тесты | [hw-05-v2](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-05-v2) | [HW05](homeworks/HW05.md) |
+| 6 | Coroutines, Flow, файловый кэш и mock API | [hw-06-v2](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-06-v2) | [HW06](homeworks/HW06.md) |
+| 7 | Retrofit, OkHttp и HTTP API | [hw-07-v3](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-07-v3) | [HW07](homeworks/HW07.md) |
 | 8 | Room, DAO, Flow и миграция схемы | [hw-08-v1](https://github.com/Kartowe4ka/FitTrack-Android/tree/hw-08-v1) | [HW08](homeworks/HW08.md) |
 
-Тег `hw-07-v2` — исправленная учебная версия седьмой работы; исходный `hw-07-v1` содержал ошибку компиляции и для сдачи не используется. Ветка `homework-history` содержит реконструированную последовательность основных этапов.
+Теги `hw-01-v2`–`hw-06-v2` исправляют обработку `uid` в JSON-парсере и добавляют unit-тесты. Тег `hw-07-v3` исправляет повтор HTTP-операции после конфликта ревизии и сверку локального списка с сервером; в нём добавлены тесты с имитацией API. Предыдущие версии сохранены для истории; `hw-07-v1` и `hw-07-v2` не используются для сдачи. Ветка `homework-history` содержит реконструированную последовательность первоначальных этапов.
 
 ## Технологии и архитектура
 
@@ -77,7 +77,7 @@ $env:GRADLE_USER_HOME = "C:\Android\GradleHome"
 
 | Проверка | Результат |
 |---|---|
-| Сборка восьми учебных версий (APK + доступные unit-тесты) | Пройдена локально; для ДЗ №7 использован исправленный тег `hw-07-v2` |
+| Сборка восьми учебных версий (APK + доступные unit-тесты) | Пройдена локально; исправленные версии `hw-01-v2`–`hw-06-v2`, `hw-07-v3` и `hw-08-v1` проверены |
 | Сборка финального APK | `BUILD SUCCESSFUL` |
 | Unit-тесты финального приложения | `BUILD SUCCESSFUL` |
 | Инструментальный запуск на Pixel 4 | **1 тест, 0 ошибок, 0 пропущено** |
@@ -85,7 +85,7 @@ $env:GRADLE_USER_HOME = "C:\Android\GradleHome"
 | Сохранение после перезапуска и работа без Wi-Fi | Проверено вручную |
 | Реальные запросы к учебному серверу | **Не проверены: нужен Bearer-токен преподавателя** |
 
-Отчёты Gradle генерируются локально в `app/build/reports/`. Подробный план проверки — [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md). Успешная сборка не заменяет проверку реального HTTP-обмена.
+Отчёты Gradle генерируются локально в `app/build/reports/`. Подробный план проверки — [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md). Для `hw-07-v3` дополнительно выполнены unit-тесты с имитацией конфликтов ревизии и сверки серверных данных. Успешная сборка и mock-тесты не заменяют проверку реального HTTP-обмена.
 
 ## Подключение учебного API
 
